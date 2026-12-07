@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz App</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif; }
+body { background:linear-gradient(135deg,#667eea,#764ba2); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+.card { background:white; width:100%; max-width:600px; padding:35px; border-radius:20px; box-shadow:0 20px 40px rgba(0,0,0,0.2); }
+h1 { text-align:center; color:#667eea; margin-bottom:5px; }
+p.sub { text-align:center; color:#888; margin-bottom:25px; }
+.progress { background:#eee; height:10px; border-radius:10px; margin-bottom:20px; overflow:hidden; }
+#bar { background:#667eea; height:100%; width:20%; transition:0.3s; }
+#question { font-size:22px; font-weight:bold; margin-bottom:20px; }
+.option { display:block; width:100%; text-align:left; padding:15px; margin-bottom:12px; border:2px solid #eee; border-radius:12px; background:white; font-size:16px; cursor:pointer; }
+.option:hover { border-color:#667eea; background:#f0f0ff; }
+.option.correct { background:#d4edda; border-color:#28a745; }
+.option.wrong { background:#f8d7da; border-color:#dc3545; }
+#nextBtn { background:#667eea; color:white; border:none; padding:14px; width:100%; border-radius:12px; font-size:17px; cursor:pointer; display:none; margin-top:10px; }
+#result { text-align:center; display:none; }
+#result h2 { font-size:32px; margin-bottom:10px; }
+#scoreText { font-size:60px; color:#667eea; font-weight:bold; }
+#restart { background:#667eea; color:white; border:none; padding:14px 30px; border-radius:12px; font-size:16px; cursor:pointer; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="card">
+<div id="quizBox">
+<h1>🧠 Quiz App</h1>
+<p class="sub">Test Your Knowledge!</p>
+<div class="progress"><div id="bar"></div></div>
+<p id="qCount" style="color:#888; margin-bottom:10px;"></p>
+<div id="question"></div>
+<div id="options"></div>
+<button id="nextBtn" onclick="nextQ()">Next Question →</button>
+</div>
+<div id="result">
+<h1>🎉 Quiz Completed!</h1>
+<p style="margin:15px 0;">Your Score</p>
+<div id="scoreText"></div>
+<p id="msg" style="margin-top:15px; font-size:18px;"></p>
+<button id="restart" onclick="location.reload()">Play Again 🔄</button>
+</div>
+</div>
+<script>
+const questions = [
+{ q: "What does HTML stand for?", opts: ["Hyper Text Markup Language", "High Tech Modern Language", "Hyper Transfer Mode Language", "Home Tool Markup Language"], ans: 0 },
+{ q: "Which language is used for styling web pages?", opts: ["HTML", "Python", "CSS", "Java"], ans: 2 },
+{ q: "Which of these is a JavaScript framework?", opts: ["Django", "React", "Laravel", "Flask"], ans: 1 },
+{ q: "What does API stand for?", opts: ["Application Programming Interface", "Advanced Program Internet", "App Personal Info", "Application Process Input"], ans: 0 },
+{ q: "Which tag is used to create a link in HTML?", opts: ["<link>", "<a>", "<href>", "<url>"], ans: 1 }
+];
+let current = 0, score = 0, answered = false;
+function loadQ(){
+  answered = false;
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('bar').style.width = ((current)/questions.length*100) + '%';
+  document.getElementById('qCount').innerText = `Question ${current+1} of ${questions.length}`;
+  document.getElementById('question').innerText = questions[current].q;
+  let html = '';
+  questions[current].opts.forEach((opt, i) => {
+    html += `<button class="option" onclick="check(this, ${i})">${opt}</button>`;
+  });
+  document.getElementById('options').innerHTML = html;
+}
+function check(btn, i){
+  if(answered) return;
+  answered = true;
+  let correct = questions[current].ans;
+  let all = document.querySelectorAll('.option');
+  if(i === correct){ btn.classList.add('correct'); score++; }
+  else { btn.classList.add('wrong'); all[correct].classList.add('correct'); }
+  document.getElementById('nextBtn').style.display = 'block';
+  document.getElementById('bar').style.width = ((current+1)/questions.length*100) + '%';
+}
+function nextQ(){
+  current++;
+  if(current < questions.length) loadQ();
+  else {
+    document.getElementById('quizBox').style.display = 'none';
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('scoreText').innerText = score + '/' + questions.length;
+    let msg = score===5 ? 'Perfect! You are a Genius! 🏆' : score>=3 ? 'Great Job! Keep Going! 👍' : 'Keep Practicing! You Can Do It! 💪';
+    document.getElementById('msg').innerText = msg;
+  }
+}
+loadQ();
+</script>
+</body>
+</html>
